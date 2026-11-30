@@ -10,6 +10,15 @@ Aplikasi ini adalah aplikasi web untuk melakukan undian digital, khususnya untuk
 - **Daftar Pemenang**: Menampilkan secara langsung nomor-nomor yang telah terpilih sebagai pemenang.
 - **Desain Responsif**: Antarmuka yang ramah pengguna dan responsif dengan nuansa tema Tabalong.
 
+## Undian dengan Data Peserta (Excel)
+
+Di dialog awal, pilih file `.xlsx` pada **Data Peserta Excel**. Aplikasi mencari baris judul kolom yang memuat **Nomor Kupon** dan **Nama** (baris judul/keterangan di atasnya dilewati); kolom **Instansi** dan **Wilayah** opsional. Peserta ke-N mendapat nomor urut N, dan layar menampilkan nomor kupon, nama, instansi, dan wilayah pemenang.
+
+- Pengecualian bisa diisi nomor urut atau nomor kupon, contoh: `PGRI26-A9907AE3, 15`.
+- Data peserta disimpan di browser (localStorage) dan tetap ada setelah **Reset**; hapus lewat tombol **Hapus data peserta**.
+- Nomor kupon ganda ditolak supaya tidak ada peserta dengan peluang dobel.
+- File peserta berisi data pribadi, jadi jangan di-commit (`*.xlsx` sudah ada di `.gitignore`).
+
 ## Hotkeys
 
 Aplikasi ini mendukung penggunaan keyboard untuk memudahkan operator:

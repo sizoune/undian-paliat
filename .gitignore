@@ -17,3 +17,6 @@ logs
 # Other
 .DS_Store
 Thumbs.db
+
+# Participant data (personal data, never commit)
+*.xlsx

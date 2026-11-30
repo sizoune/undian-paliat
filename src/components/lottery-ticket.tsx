@@ -1,5 +1,6 @@
 import { Sparkles } from "lucide-react";
 import { motion } from "motion/react";
+import type { Participant } from "../lib/participants";
 
 // Helper to generate arrays for rendering with stable IDs
 const generateItems = (count: number) =>
@@ -7,6 +8,7 @@ const generateItems = (count: number) =>
 
 interface LotteryTicketProps {
 	currentNumber: number;
+	participant?: Participant;
 	isDrawing: boolean;
 	maxDigits?: number;
 	showInstructions?: boolean;
@@ -14,10 +16,20 @@ interface LotteryTicketProps {
 
 export function LotteryTicket({
 	currentNumber,
+	participant,
 	isDrawing,
 	maxDigits = 3,
 	showInstructions = false,
 }: LotteryTicketProps) {
+	// While names flash by, keep each line single so the layout doesn't jump.
+	const oneLine = isDrawing
+		? ({
+				whiteSpace: "nowrap",
+				overflow: "hidden",
+				textOverflow: "ellipsis",
+			} as const)
+		: undefined;
+
 	return (
 		<div className="relative">
 			<motion.div
@@ -64,17 +76,42 @@ export function LotteryTicket({
 									</>
 								) : (
 									<>
-										<p className="text-gray-700 mb-4">Nomor Undian</p>
+										<p className="text-gray-700 mb-4">
+											{participant ? "Nomor Kupon" : "Nomor Undian"}
+										</p>
 										<motion.div
 											key={currentNumber}
 											initial={{ scale: 0.8, opacity: 0 }}
 											animate={{ scale: 1, opacity: 1 }}
 											transition={{ duration: 0.1 }}
 											className="text-8xl text-black tabular-nums tracking-wider"
-											style={{ fontFamily: "monospace" }}
+											style={{
+												fontFamily: "monospace",
+												...(participant && {
+													fontSize: "clamp(1.75rem, 6vw, 3.75rem)",
+													wordBreak: "break-all",
+												}),
+											}}
 										>
-											{String(currentNumber).padStart(maxDigits, "0")}
+											{participant
+												? participant.kupon
+												: String(currentNumber).padStart(maxDigits, "0")}
 										</motion.div>
+										{participant && (
+											<div className="mt-4">
+												<div
+													className="text-3xl text-black"
+													style={{ fontWeight: 700, ...oneLine }}
+												>
+													{participant.nama}
+												</div>
+												<div className="text-gray-700 mt-2" style={oneLine}>
+													{[participant.instansi, participant.wilayah]
+														.filter(Boolean)
+														.join(" · ")}
+												</div>
+											</div>
+										)}
 										{isDrawing && (
 											<motion.p
 												animate={{ opacity: [0.5, 1, 0.5] }}

@@ -5,6 +5,7 @@ import { DrawnNumbers } from "./components/drawn-numbers";
 import { LotteryDialog } from "./components/lottery-dialog";
 import { LotteryTicket } from "./components/lottery-ticket";
 import { Button } from "./components/ui/button";
+import type { Participant } from "./lib/participants";
 
 // Initialize sounds
 const drumRoll = new Audio("/sounds/drum-roll.mp3");
@@ -38,6 +39,10 @@ export default function App() {
 		const saved = localStorage.getItem("undian-paliat-config");
 		return saved ? JSON.parse(saved).exceptions || [] : [];
 	});
+	const [participants, setParticipants] = useState<Participant[]>(() => {
+		const saved = localStorage.getItem("undian-paliat-participants");
+		return saved ? JSON.parse(saved) : [];
+	});
 	const [isDrawing, setIsDrawing] = useState(false);
 	const [isFullscreen, setIsFullscreen] = useState(false);
 	const [drawnNumbers, setDrawnNumbers] = useState<number[]>(() => {
@@ -45,6 +50,7 @@ export default function App() {
 		return saved ? JSON.parse(saved) : [];
 	});
 	const [currentNumber, setCurrentNumber] = useState(1);
+	const label = (n: number) => participants[n - 1]?.kupon ?? String(n);
 
 	// Initialize currentNumber from saved state if exists
 	useEffect(() => {
@@ -86,12 +92,27 @@ export default function App() {
 		end: number,
 		total: number,
 		exceptionNumbers: number[],
+		newParticipants: Participant[],
 	) => {
 		setStartNumber(start);
 		setEndNumber(end);
 		setTotalDraws(total);
 		setExceptions(exceptionNumbers);
+		setParticipants(newParticipants);
 		setShowDialog(false);
+
+		try {
+			localStorage.setItem(
+				"undian-paliat-participants",
+				JSON.stringify(newParticipants),
+			);
+		} catch {
+			// Stale participants must never pair with the new config after a refresh.
+			localStorage.removeItem("undian-paliat-participants");
+			alert(
+				"Data peserta gagal disimpan di browser. Undian tetap berjalan, tetapi jangan me-refresh halaman.",
+			);
+		}
 
 		// Save config including exceptions
 		localStorage.setItem(
@@ -307,13 +328,19 @@ export default function App() {
 					</a>
 				</Button>
 			</div>
-			{showDialog && <LotteryDialog onStart={handleStart} />}
+			{showDialog && (
+				<LotteryDialog
+					initialParticipants={participants}
+					onStart={handleStart}
+				/>
+			)}
 
 			{!showDialog && (
 				<div className="w-full max-w-4xl">
 					<div className="text-center mb-8">
 						<div className="flex items-center justify-center gap-4 mb-4">
 							<img src="/tabalong.png" alt="Tabalong" className="h-24 mb-4" />
+							<img src="/pgri.png" alt="PGRI" className="h-24 mb-4" />
 							<img
 								src="/tabalongsmart.png"
 								alt="Tabalong Smart"
@@ -321,19 +348,23 @@ export default function App() {
 							/>
 						</div>
 						<h1 className="text-yellow-300 mb-2">
-							Pengundian doorprize Tabalong Bershalawat dalam rangka Hari Jadi
-							Kabupaten Tabalong ke 60
+							Pengundian Doorprize HUT ke-81 PGRI dan Hari Guru Nasional Tahun
+							2026 Kabupaten Tabalong
 						</h1>
 						<p className="text-yellow-200/90">
-							Range: {startNumber} - {endNumber} | Total Undian: {totalDraws}
+							{participants.length > 0
+								? `Peserta: ${participants.length.toLocaleString("id-ID")}`
+								: `Range: ${startNumber} - ${endNumber}`}{" "}
+							| Total Undian: {totalDraws}
 							{exceptions.length > 0 && (
-								<> | Pengecualian: {exceptions.join(", ")}</>
+								<> | Pengecualian: {exceptions.map(label).join(", ")}</>
 							)}
 						</p>
 					</div>
 
 					<LotteryTicket
 						currentNumber={currentNumber}
+						participant={participants[currentNumber - 1]}
 						isDrawing={isDrawing}
 						maxDigits={String(endNumber).length}
 						showInstructions={drawnNumbers.length === 0 && !isDrawing}
@@ -367,7 +398,11 @@ export default function App() {
 						</button>
 					</div>
 
-					<DrawnNumbers numbers={drawnNumbers} totalDraws={totalDraws} />
+					<DrawnNumbers
+						numbers={drawnNumbers}
+						participants={participants}
+						totalDraws={totalDraws}
+					/>
 				</div>
 			)}
 		</div>
