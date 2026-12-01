@@ -1,0 +1,8 @@
+# Dokploy: add the domain in the Domains tab with service "web", port 80.
+# No host port published: Traefik reaches the container over Dokploy's network.
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "80"
