@@ -1,0 +1,10 @@
+node_modules
+dist
+.git
+.codegraph
+.impeccable
+.playwright-mcp
+screenshots
+# Participant data is personal: never bake it into an image
+*.xlsx
+*.csv
