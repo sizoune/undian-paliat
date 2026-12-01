@@ -247,6 +247,30 @@ export default function App() {
 		return () => window.removeEventListener("keydown", handleKeyDown);
 	}, [handleStartDrawing, toggleFullscreen, showDialog, handleRedraw]);
 
+	// Prizes are handed out in batches: extend the draw instead of resetting,
+	// so earlier winners stay excluded until Reset.
+	const handleAddDraws = () => {
+		const input = prompt(
+			`Tambah berapa pemenang? (sisa peserta: ${availableNumbers.length})`,
+		);
+		if (input === null) return;
+		const extra = Number(input.trim());
+		if (!Number.isInteger(extra) || extra < 1) {
+			alert("Masukkan angka bulat lebih dari 0.");
+			return;
+		}
+		if (extra > availableNumbers.length) {
+			alert(`Sisa peserta hanya ${availableNumbers.length}.`);
+			return;
+		}
+		const total = totalDraws + extra;
+		setTotalDraws(total);
+		localStorage.setItem(
+			"undian-paliat-config",
+			JSON.stringify({ start: startNumber, end: endNumber, total, exceptions }),
+		);
+	};
+
 	const handleReset = () => {
 		if (confirm("Apakah Anda yakin ingin mereset semua data undian?")) {
 			setShowDialog(true);
@@ -389,6 +413,15 @@ export default function App() {
 								</span>
 							)}
 						</button>
+
+						{drawnNumbers.length >= totalDraws && !isDrawing && (
+							<button
+								onClick={handleAddDraws}
+								className="ml-4 bg-gradient-to-r from-yellow-500 to-yellow-600 text-black px-8 py-4 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all border-2 border-black"
+							>
+								Tambah Undian
+							</button>
+						)}
 
 						<button
 							onClick={handleReset}
